@@ -8,8 +8,12 @@ import android.view.animation.PathInterpolator
 import androidx.core.view.doOnPreDraw
 import kotlin.math.roundToInt
 
-// Keep speed continuous across the middle of a long reveal.
-internal val containerEase = PathInterpolator(.36f, .04f, .32f, 1f)
+// Official Material Design 3 easing tokens (m3.material.io/styles/motion/easing-and-duration)
+internal val m3Emphasized = PathInterpolator(0.2f, 0.0f, 0.0f, 1.0f)
+internal val m3EmphasizedDecel = PathInterpolator(0.05f, 0.7f, 0.1f, 1.0f)
+internal val m3EmphasizedAccel = PathInterpolator(0.3f, 0.0f, 0.8f, 0.15f)
+internal val m3Standard = PathInterpolator(0.2f, 0.0f, 0.0f, 1.0f)
+internal val containerEase = m3Emphasized
 
 internal fun View.screenBox(): Rect {
     val xy = IntArray(2)
@@ -101,8 +105,8 @@ internal class ContainerMotion(
         render(progress)
         animator =
             ValueAnimator.ofFloat(progress, if (opening) 1f else 0f).apply {
-                duration = if (opening) 395L else (320L * progress).toLong()
-                interpolator = containerEase
+                duration = if (opening) 400L else (200L * progress).toLong().coerceAtLeast(100L)
+                interpolator = if (opening) m3EmphasizedDecel else m3EmphasizedAccel
                 addUpdateListener { render(it.animatedValue as Float) }
                 addListener(
                     object : AnimatorListenerAdapter() {

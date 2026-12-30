@@ -217,12 +217,14 @@ fun MainActivity.dialog(
                 elevation = 8.dp.toFloat()
                 setPadding(0, 12.dp, 0, 16.dp)
             }
-    // Material 3 drag handle (32×4dp pill)
+    // Official M3 drag handle: 32x4dp, onSurfaceVariant at ~40%, 12dp top / 10dp bottom
     pane.addView(
-        View(this).apply { background = bg(outlineVariant, 2) },
+        View(this).apply {
+            background = bg((onSurfaceVariant and 0x00ffffff) or 0x66000000, 2)
+        },
         LinearLayout.LayoutParams(32.dp, 4.dp).apply {
             gravity = Gravity.CENTER_HORIZONTAL
-            bottomMargin = 10.dp
+            bottomMargin = 12.dp
         },
     )
     val top = row().apply { setPadding(24.dp, 0, 12.dp, 8.dp) }
@@ -262,8 +264,8 @@ fun MainActivity.dialog(
             View(this).apply { setBackgroundColor(outlineVariant) },
             LinearLayout.LayoutParams(MATCH_PARENT, 1.dp),
         )
-        val footer = row().apply { setPadding(20.dp, 12.dp, 20.dp, 0) }
-        footer.add(outlinedButton("Отмена") { d.dismiss() }, 0, 48.dp, 1f)
+        val footer = row().apply { setPadding(24.dp, 12.dp, 24.dp, 0) }
+        footer.add(textButton("Отмена") { d.dismiss() }, 0, 44.dp, 1f)
         footer.add(
             button(confirm, true) {
                 runCatching(save)
@@ -271,7 +273,7 @@ fun MainActivity.dialog(
                     .onFailure { toast(it.message ?: "Проверьте значения") }
             },
             0,
-            48.dp,
+            44.dp,
             1.35f,
             12,
         )
@@ -301,7 +303,7 @@ fun MainActivity.dialog(
     d.setCanceledOnTouchOutside(true)
     d.window?.apply {
         setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        setDimAmount(if (compact) .24f else .48f)
+        setDimAmount(if (compact) .20f else .32f)
         setGravity(Gravity.BOTTOM)
         setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     }

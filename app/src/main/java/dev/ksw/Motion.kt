@@ -19,12 +19,12 @@ internal fun View.elastic() {
                 PropertyValuesHolder.ofFloat(View.SCALE_Y, y),
             )
             .apply {
-                duration = if (down) 90L else 310L
-                interpolator = if (down) ease else settle
+                duration = if (down) 100L else 200L
+                interpolator = m3Standard
             }
     stateListAnimator =
         StateListAnimator().apply {
-            addState(intArrayOf(android.R.attr.state_pressed), scale(.94f, .94f, true))
+            addState(intArrayOf(android.R.attr.state_pressed), scale(.97f, .97f, true))
             addState(intArrayOf(), scale(1f, 1f, false))
         }
     jumpDrawablesToCurrentState()
@@ -35,71 +35,77 @@ internal fun View.arrive(dy: Int, delay: Long = 0) {
     animate().cancel()
     translationY = dy.toFloat()
     alpha = 0f
-    scaleX = .96f
-    scaleY = .92f
+    scaleX = 1f
+    scaleY = 1f
     animate()
         .alpha(1f)
         .translationY(0f)
-        .scaleX(1f)
-        .scaleY(1f)
         .setStartDelay(delay)
-        .setDuration(320)
-        .setInterpolator(settle)
+        .setDuration(400)
+        .setInterpolator(m3EmphasizedDecel)
         .withEndAction { animate().setStartDelay(0) }
         .start()
 }
 
-// Transform the existing views. Never change the size of the live EGL surface per frame.
+// Material 3 Horizontal Floating Toolbar (64dp pill, 8dp padding, 4dp item spacing).
 internal fun MainActivity.transport(
     stage: FrameLayout,
     toggle: () -> Boolean,
     skip: (Int) -> Unit,
 ) {
-    val group = FrameLayout(this).apply { clipChildren = false }
-    val sideFill = (surfaceContainerHigh and 0x00ffffff) or 0xeb000000.toInt()
-    val pause = icon(Symbol.PAUSE, "Пауза", ink = onPrimaryContainer, fill = primaryContainer) {}
-    val prev = icon(Symbol.NEXT, "Предыдущий шейдер", ink = onSurface, fill = sideFill) { skip(-1) }
-    prev.rotation = 180f
-    val next = icon(Symbol.NEXT, "Следующий шейдер", ink = onSurface, fill = sideFill) { skip(1) }
-    pause.elevation = 3.dp.toFloat()
-    prev.elevation = 2.dp.toFloat()
-    next.elevation = 2.dp.toFloat()
-    fun center(v: View) = group.addView(v, FrameLayout.LayoutParams(48.dp, 48.dp, Gravity.CENTER))
-    center(prev)
-    center(next)
-    center(pause)
+    val bar =
+        row().apply {
+            background = bg(surfaceContainerHigh, 32, outlineVariant, 1)
+            elevation = 3.dp.toFloat()
+            setPadding(8.dp, 8.dp, 8.dp, 8.dp)
+            clipChildren = false
+        }
+    val prev =
+        icon(Symbol.NEXT, "Предыдущий шейдер", diameter = 48, ink = onSurface, fill = android.graphics.Color.TRANSPARENT, size = 24) {
+                skip(-1)
+            }
+            .apply { rotation = 180f }
+    val pause =
+        icon(Symbol.PAUSE, "Пауза", diameter = 48, ink = onPrimaryContainer, fill = primaryContainer, size = 24) {}
+    val next =
+        icon(Symbol.NEXT, "Следующий шейдер", diameter = 48, ink = onSurface, fill = android.graphics.Color.TRANSPARENT, size = 24) {
+            skip(1)
+        }
+    bar.add(prev, 48.dp, 48.dp)
+    bar.add(pause, 48.dp, 48.dp, gap = 4)
+    bar.add(next, 48.dp, 48.dp, gap = 4)
     stage.addView(
-        group,
-        FrameLayout.LayoutParams(156.dp, 48.dp, Gravity.BOTTOM or Gravity.END).apply {
-            rightMargin = 12.dp
-            bottomMargin = 12.dp
+        bar,
+        FrameLayout.LayoutParams(WRAP_CONTENT, 64.dp, Gravity.BOTTOM or Gravity.END).apply {
+            rightMargin = 16.dp
+            bottomMargin = 40.dp
         },
     )
-    // Keep the centre button and its ripple on one circular glass surface.
-    // Fold the arrows towards its edge without stacking translucent discs.
     fun expand(playing: Boolean) {
         for (side in listOf(prev, next)) {
-            val sign = if (side === prev) -1f else 1f
             side.animate().cancel()
-            if (side.visibility == View.INVISIBLE) {
-                side.translationX = sign * 24.dp
-                side.alpha = 0f
-                side.scaleX = 0f
-                side.scaleY = 0f
-            }
             side.isEnabled = playing
-            side.visibility = View.VISIBLE
-            val scale = if (playing) 1f else 0f
-            side
-                .animate()
-                .translationX(sign * (if (playing) 52.dp else 24.dp))
-                .scaleX(scale)
-                .scaleY(scale)
-                .alpha(scale)
-                .setDuration(if (playing) 320 else 170)
-                .setInterpolator(if (playing) settle else ease)
-                .withEndAction { if (!playing) side.visibility = View.INVISIBLE }
-                .start()
+            if (playing) {
+                side.visibility = View.VISIBLE
+                side
+                    .animate()
+                    .alpha(1f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(250)
+                    .setInterpolator(m3EmphasizedDecel)
+                    .start()
+            } else {
+                side
+                    .animate()
+                    .alpha(0f)
+                    .scaleX(0.6f)
+                    .scaleY(0.6f)
+                    .setDuration(150)
+                    .setInterpolator(m3EmphasizedAccel)
+                    .withEndAction { side.visibility = View.GONE }
+                    .start()
+            }
         }
     }
     pause.setOnClickListener {
@@ -110,8 +116,6 @@ internal fun MainActivity.transport(
         )
         expand(!paused)
     }
-    prev.visibility = View.INVISIBLE
-    next.visibility = View.INVISIBLE
     expand(true)
 }
 
@@ -241,14 +245,15 @@ internal class Actions(val host: MainActivity, val anchor: View) {
     }
 }
 
-// Material 3 sliding selection indicator for filter chips and segmented tabs.
+// Material 3 sliding selection indicator for filter chips (8dp unselected -> pill selected) and tabs.
 internal class Selection(
     private val host: MainActivity,
     private val row: LinearLayout,
     private val fill: Boolean = false,
 ) {
-    private val radius = if (fill) 20 else 8
-    private val marker = host.bg(host.secondaryContainer, radius)
+    private val selectedRadius = if (fill) 20 else 16
+    private val idleRadius = if (fill) 20 else 8
+    private val marker = host.bg(host.secondaryContainer, selectedRadius)
     val frame =
         object : FrameLayout(host) {
             init {
@@ -284,8 +289,8 @@ internal class Selection(
         }
         slide =
             ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = 285
-                interpolator = containerEase
+                duration = 300
+                interpolator = m3Emphasized
                 addUpdateListener { draw(it.animatedValue as Float) }
                 start()
             }
@@ -302,7 +307,7 @@ internal class Selection(
                 label.background =
                     host.bg(
                         if (fill) host.surfaceContainerHigh else host.surfaceBg,
-                        radius,
+                        idleRadius,
                         host.outlineVariant,
                         1,
                     )

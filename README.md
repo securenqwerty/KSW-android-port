@@ -45,16 +45,17 @@
 
 ---
 
-## 📱 Скриншоты интерфейса
+## 📱 Скриншоты интерфейса (Material 3 · v0.17)
 
 <div align="center">
-  <img src="docs/gallery011.png" width="210" alt="Галерея"/>
-  <img src="docs/settings011.png" width="210" alt="Настройки"/>
-  <img src="docs/import011.png" width="210" alt="Импорт"/>
-  <img src="docs/scene011.png" width="210" alt="3D-сцена"/>
+  <img src="docs/m3_gallery.png" width="175" alt="Галерея Material 3"/>
+  <img src="docs/m3_preview.png" width="175" alt="Предпросмотр Material 3"/>
+  <img src="docs/m3_tweaks.png" width="175" alt="Настроить шейдер Material 3"/>
+  <img src="docs/m3_settings.png" width="175" alt="Настройки Material 3"/>
+  <img src="docs/m3_import.png" width="175" alt="Импорт Material 3"/>
 </div>
 
-<sub>Примечание: на скриншотах показан интерфейс v0.11; в текущей версии v0.16 весь UI полностью переведён на чистый Material 3 (Dark + Material You) — без стеклянных шейдеров, с SearchBar, FilterChips, FilledCard, FAB и Modal Bottom Sheet. Подробнее в <a href="DESIGN.md">DESIGN.md</a>.</sub>
+<sub>Интерфейс и анимации построены по официальным спецификациям <a href="https://m3.material.io">Material Design 3</a> (динамические цвета Material You, <code>Emphasized</code> motion tokens, <code>SearchBar</code>, <code>FilterChip</code> 32 dp, <code>FilledCard</code> 12 dp, <code>Floating Toolbar</code> 64 dp, бесшовный <code>Standard</code> и <code>Modal Bottom Sheet</code> 28 dp). Подробнее в <a href="DESIGN.md">DESIGN.md</a>.</sub>
 
 ---
 
@@ -77,10 +78,10 @@
 
 | Файл | Назначение |
 |------|------------|
-| `ShaderWallpaper-0.16-arm64-v8a.apk` | Современные смартфоны (рекомендуется) |
-| `ShaderWallpaper-0.16-armeabi-v7a.apk` | Старые 32-битные устройства |
-| `ShaderWallpaper-0.16-x86_64.apk` | Эмуляторы и планшеты x86_64 |
-| `ShaderWallpaper-0.16-universal.apk` | Универсальный APK (все 3 ABI) |
+| `ShaderWallpaper-0.17-arm64-v8a.apk` | Современные смартфоны (рекомендуется) |
+| `ShaderWallpaper-0.17-armeabi-v7a.apk` | Старые 32-битные устройства |
+| `ShaderWallpaper-0.17-x86_64.apk` | Эмуляторы и планшеты x86_64 |
+| `ShaderWallpaper-0.17-universal.apk` | Универсальный APK (все 3 ABI) |
 
 > Минимальная версия: **Android 8.0 (API 26)** · Требуется **OpenGL ES 3.0**.
 

@@ -182,6 +182,21 @@ class MainActivity : Activity() {
                 openOnClick(click)
             }
 
+    fun textButton(s: String, click: () -> Unit) =
+        label(s, 14, primary, true).apply {
+            gravity = Gravity.CENTER
+            pad(16, 8)
+            minHeight = 40.dp
+            background =
+                android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(rippleColor),
+                    null,
+                    bg(0xffffffff.toInt(), 20),
+                )
+            elastic()
+            openOnClick(click)
+        }
+
     fun outlinedButton(s: String, click: () -> Unit) =
         label(s, 14, primary, true).apply {
             gravity = Gravity.CENTER
@@ -374,17 +389,22 @@ class MainActivity : Activity() {
         val page = col()
         root.addView(page)
         if (animate) page.arrive(12.dp)
+        val searchRow =
+            row().apply {
+                background = bg(surfaceContainerHigh, 28)
+                setPadding(16.dp, 0, 8.dp, 0)
+            }
         val search =
             field("Поиск по названию или автору", query).apply {
-                background = bg(surfaceContainerHigh, 28)
-                setPadding(18.dp, 0, 18.dp, 0)
+                background = null
+                setPadding(0, 0, 0, 0)
                 setCompoundDrawables(
-                    Glyph(Symbol.SEARCH, onSurfaceVariant).apply { setBounds(0, 0, 22.dp, 22.dp) },
+                    Glyph(Symbol.SEARCH, onSurfaceVariant).apply { setBounds(0, 0, 24.dp, 24.dp) },
                     null,
                     null,
                     null,
                 )
-                compoundDrawablePadding = 12.dp
+                compoundDrawablePadding = 16.dp
                 imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
                 setOnEditorActionListener { _, _, _ ->
                     getSystemService(android.view.inputmethod.InputMethodManager::class.java)
@@ -393,10 +413,16 @@ class MainActivity : Activity() {
                     true
                 }
             }
+        val clearBtn =
+            icon(Symbol.CLOSE, "Очистить поиск", diameter = 40, ink = onSurfaceVariant, fill = Color.TRANSPARENT, size = 20) {
+                search.setText("")
+            }.apply { visibility = if (query.isNotEmpty()) View.VISIBLE else View.GONE }
+        searchRow.add(search, 0, MATCH_PARENT, 1f)
+        searchRow.add(clearBtn, 40.dp, 40.dp)
         page.add(
             col().apply {
                 setPadding(16.dp, 12.dp, 16.dp, 4.dp)
-                add(search, MATCH_PARENT, 56.dp)
+                add(searchRow, MATCH_PARENT, 56.dp)
             }
         )
         val chips = row().apply { pad(16, 10) }
@@ -726,18 +752,20 @@ class MainActivity : Activity() {
                             position = 0
                             filter()
                             grid.animate().cancel()
-                            grid.translationY = 8.dp.toFloat()
+                            grid.translationY = 12.dp.toFloat()
+                            grid.alpha = 0.85f
                             grid
                                 .animate()
                                 .translationY(0f)
-                                .setDuration(265)
-                                .setInterpolator(containerEase)
+                                .alpha(1f)
+                                .setDuration(300)
+                                .setInterpolator(m3EmphasizedDecel)
                                 .start()
                         }
                         .apply {
-                            minHeight = 36.dp
-                            textSize = 13f
-                            pad(14, 6)
+                            minHeight = 32.dp
+                            textSize = 14f
+                            pad(16, 6)
                         },
                     WRAP_CONTENT,
                     gap = if (chips.childCount == 0) 0 else 8,
@@ -765,6 +793,7 @@ class MainActivity : Activity() {
 
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                     query = s.toString().trim()
+                    clearBtn.visibility = if (query.isNotEmpty()) View.VISIBLE else View.GONE
                     scrollOffset = 0
                     position = 0
                     filter()
@@ -982,8 +1011,8 @@ class MainActivity : Activity() {
                         Gravity.START or Gravity.BOTTOM,
                     )
                     .apply {
-                        leftMargin = 12.dp
-                        bottomMargin = 14.dp
+                        leftMargin = 16.dp
+                        bottomMargin = 48.dp
                     },
             )
         } else {
@@ -1007,10 +1036,9 @@ class MainActivity : Activity() {
             buildTweaksPanel(entry, ::moveControls) {
                 if (entry.path.isScene()) player.updateOptions(cfg) else play()
             }
-        val tweaksHolder = FrameLayout(this).apply { setPadding(12.dp, 8.dp, 12.dp, 0) }
+        val tweaksHolder = FrameLayout(this)
         tweaksHolder.addView(tweaksDrawer, MATCH_PARENT, WRAP_CONTENT)
-        // Reserve just the collapsed header. The changing drawer height never
-        // propagates to TextureView or triggers an EGL resize during animation.
+        // Reserve just the collapsed sheet header height so EGL never resizes during expand/collapse.
         val viewport =
             object : FrameLayout(this) {
                 override fun onMeasure(widthSpec: Int, heightSpec: Int) {
@@ -1022,12 +1050,12 @@ class MainActivity : Activity() {
                             val heading = panel.getChildAt(0)
                             heading.measure(
                                 MeasureSpec.makeMeasureSpec(
-                                    (MeasureSpec.getSize(widthSpec) - 24.dp).coerceAtLeast(0),
+                                    MeasureSpec.getSize(widthSpec).coerceAtLeast(0),
                                     MeasureSpec.EXACTLY,
                                 ),
                                 MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
                             )
-                            heading.measuredHeight + tweaksHolder.paddingTop
+                            (heading.measuredHeight - 28.dp).coerceAtLeast(0)
                         }
                     super.onMeasure(widthSpec, heightSpec)
                 }
@@ -1041,28 +1069,43 @@ class MainActivity : Activity() {
         val controls =
             col().apply {
                 setBackgroundColor(surfaceContainerLow)
-                pad(16, 12)
+                setPadding(16.dp, 12.dp, 16.dp, 14.dp)
             }
         page.add(View(this).apply { setBackgroundColor(outlineVariant) }, MATCH_PARENT, 1.dp)
         val tools = row()
-        tools.add(button("Настройки") { settings() }, 0, WRAP_CONTENT, 1f)
+        tools.add(
+            button("Настройки") { settings() }.apply { minHeight = 42.dp; pad(16, 8) },
+            0,
+            WRAP_CONTENT,
+            1f,
+        )
         if (entry.path.isScene())
             tools.add(
-                button("Сцена") {
-                    sceneSettings {
-                        tweaksHolder.removeAllViews()
-                        tweaksHolder.addView(
-                            buildTweaksPanel(entry, ::moveControls) { player.updateOptions(cfg) },
-                            MATCH_PARENT,
-                            WRAP_CONTENT,
-                        )
+                outlinedButton("Сцена") {
+                        sceneSettings {
+                            tweaksHolder.removeAllViews()
+                            tweaksHolder.addView(
+                                buildTweaksPanel(entry, ::moveControls) { player.updateOptions(cfg) },
+                                MATCH_PARENT,
+                                WRAP_CONTENT,
+                            )
+                        }
                     }
-                },
+                    .apply { minHeight = 42.dp; pad(16, 8) },
                 WRAP_CONTENT,
-                gap = 7,
+                gap = 8,
             )
-        else tools.add(button("Код") { editCode(entry) }, WRAP_CONTENT, gap = 7)
-        tools.add(button("Ещё") { more(entry) }, WRAP_CONTENT, gap = 7)
+        else
+            tools.add(
+                outlinedButton("Код") { editCode(entry) }.apply { minHeight = 42.dp; pad(16, 8) },
+                WRAP_CONTENT,
+                gap = 8,
+            )
+        tools.add(
+            outlinedButton("Ещё") { more(entry) }.apply { minHeight = 42.dp; pad(16, 8) },
+            WRAP_CONTENT,
+            gap = 8,
+        )
         controls.add(tools)
         val apply =
             button("Установить обои", true) {
@@ -1083,7 +1126,7 @@ class MainActivity : Activity() {
             }
         applyButton = apply
         apply.isEnabled = false
-        controls.add(apply, MATCH_PARENT, 52.dp, gap = 10)
+        controls.add(apply, MATCH_PARENT, 48.dp, gap = 10)
         controls.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         header.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         page.add(controls)

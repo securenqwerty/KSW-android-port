@@ -8,7 +8,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 
-// Plain Material 3 tonal surface backdrop (replaces the old animated aurora shader).
+// Plain Material 3 tonal surface backdrop.
 class Aurora(context: Context) : View(context) {
     var running = false
     var surfaceColor: Int = 0xff0f1413.toInt()
@@ -22,33 +22,32 @@ class Aurora(context: Context) : View(context) {
     }
 }
 
-// Standard container replacing the old AGSL refractive lens stage.
 class GlassStage(ctx: Context) : FrameLayout(ctx) {
     var settings: View? = null
     var add: View? = null
 }
 
-// Material 3 Filled Card with crisp 16dp rounding, tonal surface, hairline border, and ripple.
+// Material 3 Filled Card: flat tonal elevation 0, 12dp medium shape corner radius, ripple.
 fun MainActivity.glassCard() =
     LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
+        val r = 12.dp.toFloat()
         val base =
             GradientDrawable().apply {
-                setColor(surfaceContainerLow)
-                cornerRadius = 16.dp.toFloat()
-                setStroke(1.dp, outlineVariant)
+                setColor(surfaceContainerHighest)
+                cornerRadius = r
             }
         val mask =
             GradientDrawable().apply {
                 setColor(0xffffffff.toInt())
-                cornerRadius = 16.dp.toFloat()
+                cornerRadius = r
             }
         background = RippleDrawable(ColorStateList.valueOf(rippleColor), base, mask)
         clipToOutline = true
         outlineProvider =
             object : android.view.ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: android.graphics.Outline) {
-                    outline.setRoundRect(0, 0, view.width, view.height, 16.dp.toFloat())
+                    outline.setRoundRect(0, 0, view.width, view.height, r)
                 }
             }
     }

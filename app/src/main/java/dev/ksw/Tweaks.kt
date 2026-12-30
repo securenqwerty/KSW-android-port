@@ -519,17 +519,15 @@ fun MainActivity.buildTweaksPanel(
         col().apply {
             background =
                 GradientDrawable().apply {
-                    setColor(surfaceContainer)
+                    setColor(surfaceContainerLow)
                     cornerRadii =
                         floatArrayOf(
-                            24.dp.toFloat(), 24.dp.toFloat(),
-                            24.dp.toFloat(), 24.dp.toFloat(),
+                            28.dp.toFloat(), 28.dp.toFloat(),
+                            28.dp.toFloat(), 28.dp.toFloat(),
                             0f, 0f,
                             0f, 0f,
                         )
-                    setStroke(1.dp, outlineVariant)
                 }
-            elevation = 4.dp.toFloat()
         }
     if (entries.isEmpty()) {
         wrapper.visibility = View.GONE
@@ -552,12 +550,14 @@ fun MainActivity.buildTweaksPanel(
 
     fun anyDirty() = entries.any { !ShaderTweaks.isSame(it.value, it.defaultValue) }
 
-    // Header row (always visible) with subtle M3 drag handle pill
+    // Official M3 Standard Bottom Sheet header: 32x4dp drag handle + vector chevron.
     val handleWrap =
         FrameLayout(this).apply {
-            setPadding(0, 8.dp, 0, 2.dp)
+            setPadding(0, 12.dp, 0, 4.dp)
             addView(
-                View(this@buildTweaksPanel).apply { background = bg(outlineVariant, 2) },
+                View(this@buildTweaksPanel).apply {
+                    background = bg((onSurfaceVariant and 0x00ffffff) or 0x66000000, 2)
+                },
                 FrameLayout.LayoutParams(32.dp, 4.dp, Gravity.CENTER_HORIZONTAL),
             )
         }
@@ -566,26 +566,30 @@ fun MainActivity.buildTweaksPanel(
             add(handleWrap)
             add(
                 row().apply {
-                    pad(16, 8)
-                    minimumHeight = 44.dp
+                    pad(20, 8)
+                    minimumHeight = 48.dp
                     tag = "headerRow"
                 }
             )
         }
     val headerRow = header.getChildAt(1) as LinearLayout
-    val chevron = label("▸", 15, primary, true)
-    headerRow.add(chevron, 18.dp, WRAP_CONTENT)
-    headerRow.add(label("Настроить шейдер", 14, onSurface, true), 0, WRAP_CONTENT, 1f, 6)
+    val chevron =
+        ImageView(this).apply {
+            setImageDrawable(Glyph(Symbol.NEXT, onSurfaceVariant))
+            rotation = -90f // points up (collapsed -> ready to expand)
+        }
+    headerRow.add(chevron, 22.dp, 22.dp)
+    headerRow.add(label("Настроить шейдер", 15, onSurface, true), 0, WRAP_CONTENT, 1f, 10)
     val dirtyDotHeader =
         View(this).apply {
             background = bg(primary, 6)
             visibility = if (anyDirty()) View.VISIBLE else View.GONE
         }
-    headerRow.add(dirtyDotHeader, 8.dp, 8.dp, gap = 6)
+    headerRow.add(dirtyDotHeader, 8.dp, 8.dp, gap = 8)
     val countBadge =
-        label("${entries.size} ${pluralParams(entries.size)}", 12, onSurfaceVariant).apply {
-            pad(8, 2)
-            background = bg(surfaceContainerHigh, 10)
+        label("${entries.size} ${pluralParams(entries.size)}", 12, onSecondaryContainer, true).apply {
+            pad(10, 4)
+            background = bg(secondaryContainer, 12)
         }
     headerRow.add(countBadge, WRAP_CONTENT, WRAP_CONTENT, gap = 8)
     wrapper.add(header)
@@ -598,20 +602,20 @@ fun MainActivity.buildTweaksPanel(
     val divider = View(this).apply { setBackgroundColor(outlineVariant) }
     bodyContainer.add(divider, MATCH_PARENT, 1.dp)
 
-    // Action row: count + Reset All + Save to File + Save as New...
-    val actions = row().apply { pad(0, 8) }
-    val resetAllBtn = button("Сбросить") {}
+    // Action row: M3 40dp buttons (Reset = Outlined, Save = Tonal, Save As = Text)
+    val actions = row().apply { pad(4, 10) }
+    val resetAllBtn = outlinedButton("Сбросить") {}
     val saveBtn = button("Сохранить") {}
-    val saveAsBtn = button("Новый…") {}
+    val saveAsBtn = outlinedButton("Новый…") {}
     listOf(resetAllBtn, saveBtn, saveAsBtn).forEach { b ->
-        b.textSize = 12f
-        b.minHeight = 36.dp
-        b.pad(10, 4)
+        b.textSize = 13f
+        b.minHeight = 40.dp
+        b.pad(16, 6)
     }
     actions.add(resetAllBtn, WRAP_CONTENT, WRAP_CONTENT)
     if (!isModel) {
-        actions.add(saveBtn, WRAP_CONTENT, WRAP_CONTENT, gap = 6)
-        actions.add(saveAsBtn, WRAP_CONTENT, WRAP_CONTENT, gap = 6)
+        actions.add(saveBtn, WRAP_CONTENT, WRAP_CONTENT, gap = 8)
+        actions.add(saveAsBtn, WRAP_CONTENT, WRAP_CONTENT, gap = 8)
     }
     bodyContainer.add(
         HorizontalScrollView(this).apply {
@@ -1092,23 +1096,20 @@ fun MainActivity.buildTweaksPanel(
         }
     }
 
-    // Measure the full sheet once. Only the visible portion moves inside the
-    // clipped viewport, so neither the slider rows nor EGL are resized per frame.
+    // Clip only the top corners (28dp) so bottom stays completely flush with the action bar.
     wrapper.isClickable = true
     wrapper.clipToOutline = true
     wrapper.outlineProvider =
         object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
-                val bottom = view.height - view.translationY.roundToInt()
-                outline.setRoundRect(0, 0, view.width, bottom, 16.dp.toFloat())
+                val r = 28.dp
+                outline.setRoundRect(0, 0, view.width, view.height + r, r.toFloat())
             }
         }
-    // Animate RenderNode properties directly so rendering is not blocked by
-    // UI thread work (new texture, slider updates, stats, etc.).
     fun reveal(duration: Long) {
         val travel = (wrapper.height - header.height).coerceAtLeast(0).toFloat()
         val y = if (expanded) 0f else travel
-        val angle = if (expanded) 90f else 0f
+        val angle = if (expanded) 90f else -90f
         wrapper.animate().cancel()
         chevron.animate().cancel()
         moveControls(travel - y, duration)
@@ -1125,25 +1126,26 @@ fun MainActivity.buildTweaksPanel(
         }
         bodyContainer.visibility = View.VISIBLE
         wrapper.clipToOutline = false
+        val interp = if (expanded) m3EmphasizedDecel else m3EmphasizedAccel
         wrapper
             .animate()
             .translationY(y)
             .setDuration(duration)
-            .setInterpolator(containerEase)
+            .setInterpolator(interp)
             .withEndAction { settle() }
             .start()
         chevron
             .animate()
             .rotation(angle)
             .setDuration(duration)
-            .setInterpolator(containerEase)
+            .setInterpolator(m3Emphasized)
             .start()
     }
     wrapper.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> reveal(0L) }
     header.setOnClickListener {
         expanded = !expanded
         header.isSelected = expanded
-        reveal(if (!ValueAnimator.areAnimatorsEnabled()) 0L else if (expanded) 355L else 305L)
+        reveal(if (!ValueAnimator.areAnimatorsEnabled()) 0L else if (expanded) 400L else 200L)
     }
 
     refreshDirtyChrome()
