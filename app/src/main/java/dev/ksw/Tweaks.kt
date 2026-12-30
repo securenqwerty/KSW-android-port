@@ -641,7 +641,9 @@ fun MainActivity.buildTweaksPanel(
     val rowResetBtns = mutableListOf<TextView>()
     val rowBinders = mutableListOf<() -> Unit>()
 
+    var refreshPlots: () -> Unit = {}
     fun refreshDirtyChrome() {
+        refreshPlots()
         val dirty = anyDirty()
         dirtyDotHeader.visibility = if (dirty) View.VISIBLE else View.GONE
         resetAllBtn.isEnabled = dirty
@@ -770,6 +772,10 @@ fun MainActivity.buildTweaksPanel(
         }
     }
 
+    refreshPlots = graphCards(rowsBox, savedCode[4], controlsByPass[4].orEmpty()) {
+        rowBinders.forEach { it() }
+        applyLive(true)
+    }
     entries.forEachIndexed { idx, t ->
         val itemBox = col().apply { pad(0, 5) }
         val topLine = row()
