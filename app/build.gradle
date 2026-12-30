@@ -1,0 +1,58 @@
+plugins { id 'com.android.application' version '9.5.1' }
+android {
+    namespace 'dev.ksw'
+    compileSdk 36
+    ndkVersion '27.0.12077973'
+    defaultConfig {
+        applicationId 'dev.ksw'
+        if (project.hasProperty('sideBySide')) applicationIdSuffix '.studio'
+        manifestPlaceholders = [appTitle: project.hasProperty('sideBySide') ? 'Shader Wallpaper Studio' : 'Shader Wallpaper']
+        testInstrumentationRunner 'dev.ksw.VisualRunner'
+        def capture = project.hasProperty('visualTest') ? 'ON' : 'OFF'
+        minSdk 26
+        targetSdk 36
+        versionCode 23
+        versionName "0.16"
+        if (!project.hasProperty('splitAbis')) {
+            ndk { abiFilters 'arm64-v8a','x86_64','armeabi-v7a' }
+        }
+        externalNativeBuild { cmake { arguments '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON', "-DKSW_VISUAL_TEST=${capture}"  } }
+    }
+    signingConfigs {
+        release {
+            def ks = System.getenv('KSW_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KSW_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KSW_KEY_ALIAS') ?: 'ksw'
+                keyPassword System.getenv('KSW_KEY_PASSWORD') ?: System.getenv('KSW_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (System.getenv('KSW_KEYSTORE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    if (project.hasProperty('splitAbis')) {
+        splits {
+            abi {
+                enable true
+                reset()
+                include 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+                universalApk false
+            }
+        }
+    }
+    externalNativeBuild { cmake { path file('src/main/cpp/CMakeLists.txt'); version '3.22.1' } }
+}
+dependencies { implementation 'com.google.android.material:material:1.12.0' }
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.profileinstaller:profileinstaller:1.3.1'
+    implementation 'androidx.fragment:fragment:1.5.4'
+}

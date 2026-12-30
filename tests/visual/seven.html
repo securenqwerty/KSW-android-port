@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Семь шейдеров · Shader Wallpaper 0.3</title>
+<style>
+*{box-sizing:border-box}body{margin:3vw auto;max-width:1400px;background:#0d131d;color:#edf4fc;font:16px/1.5 system-ui;padding:0 20px}
+h1{font-size:clamp(24px,4vw,42px);line-height:1.2;margin:.3em 0}b,small,figcaption{color:#92e6cb}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}select{font:inherit;color:inherit;background:#1a293a;border:1px solid #405067;border-radius:9px;padding:9px;max-width:100%}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}figure{margin:0}figcaption{padding:8px 0;font-weight:600}
+img{width:100%;max-height:55vh;background:#080c12;object-fit:contain;border-radius:10px}
+p{max-width:95ch;color:#bccada}#note{color:#ffdc96}#score{font-variant-numeric:tabular-nums}
+@media(max-width:700px){main{grid-template-columns:1fr}figure:last-child{grid-row:1}img{max-height:40vh}}
+</style>
+<small>SHADER WALLPAPER · 0.3</small><h1>Семь шейдеров крупным планом</h1>
+<p>Эмулятор Android 16 и настольный OpenGL на одной AMD Radeon. Время, касания и разрешение совпадают. Выберите эффект, размер и момент времени.</p>
+<nav><select id="shader" aria-label="Эффект"></select><select id="size" aria-label="Экран"></select><select id="time" aria-label="Время"><option>0,125 с</option><option selected>3,25 с</option><option>11,5 с</option></select></nav>
+<p id="note"></p><main>
+<figure><figcaption>KDE · исходный</figcaption><img alt="KDE без изменений"></figure>
+<figure><figcaption>KDE · с настройками и правками</figcaption><img alt="Контрольная версия"></figure>
+<figure><figcaption>Android · 0.3</figcaption><img alt="Кадр приложения"></figure>
+</main><p id="score"></p>
+<p>MAE — среднее абсолютное отклонение RGB от 0 до 255. Отдельное сравнение с настроенным рендером проверяет перенос вычислений. Оно не доказывает, что выбранные входные данные совпадают с замыслом автора. При 50% учитывается разница в интерполяции.</p>
+<script>
+const notes=/*NOTES*/,rows=/*ROWS*/,images=/*PICTURES*/;
+const [shader,size,time]=document.querySelectorAll('select');
+for(const [i,[title]] of Object.entries(notes))shader.add(new Option(title,i));
+for(const key of Object.keys(rows[3]))size.add(new Option(key,key));
+size.value='480 × 270 · 100%';
+function update(){
+ const id=shader.value;
+ const [frames,[raw,adjusted,max]]=rows[id][size.value][time.selectedIndex];
+ document.querySelector('#note').textContent=notes[id][1];
+ document.querySelectorAll('img').forEach((im,i)=>im.src='data:image/webp;base64,'+images[frames[i]]);
+ document.querySelector('#score').textContent='MAE относительно исходного KDE — '+raw+' · относительно настроенного — '+adjusted+' · максимальное отклонение от настроенного — '+max;
+}
+shader.onchange=size.onchange=time.onchange=update;update()
+</script></html>

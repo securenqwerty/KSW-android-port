@@ -1,0 +1,7 @@
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:anim/accelerate_interpolator">
+    <translate android:fromYDelta="0" android:toYDelta="12%" android:duration="155"/>
+    <scale android:fromXScale="1" android:toXScale="0.96" android:fromYScale="1"
+        android:toYScale="0.92" android:pivotX="50%" android:pivotY="100%" android:duration="155"/>
+    <alpha android:fromAlpha="1" android:toAlpha="0" android:duration="155"/>
+</set>

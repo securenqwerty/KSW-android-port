@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+.idea/
+local.properties
+build/
+.cxx/
+*.iml
+*.jks
+*.keystore
+*.pass
+
+dist/
+packs/Pheony/
+
+__pycache__/
+*.pyc
+.DS_Store

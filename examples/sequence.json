@@ -1,0 +1,11 @@
+{
+  "name": "Pheony · Walk",
+  "home": {
+    "steps": ["Walk_Start", "Walk_Loop", "Walk_Loop", "Walk_End", "MC_Idle_Loop"],
+    "repeatFrom": 5
+  },
+  "lock": {
+    "steps": ["Idle_AFK", "Idle_Loop"],
+    "repeatFrom": 2
+  }
+}

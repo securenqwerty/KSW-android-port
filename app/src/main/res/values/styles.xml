@@ -1,0 +1,41 @@
+<resources>
+<style name="SheetMotion">
+    <item name="android:windowExitAnimation">@anim/sheet_out</item>
+</style>
+<style name="App" parent="Theme.Material3.Dark.NoActionBar">
+    <item name="android:fontFamily">sans-serif</item>
+    <item name="android:windowBackground">#0F1413</item>
+    <item name="android:colorBackground">#0F1413</item>
+    <item name="android:statusBarColor">#0F1413</item>
+    <item name="android:navigationBarColor">#0F1413</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:windowLightNavigationBar">false</item>
+    <item name="android:colorAccent">#80D5C8</item>
+    <item name="colorPrimary">#80D5C8</item>
+    <item name="colorOnPrimary">#003731</item>
+    <item name="colorPrimaryContainer">#005048</item>
+    <item name="colorOnPrimaryContainer">#9CF2E4</item>
+    <item name="colorSecondary">#B1CCC6</item>
+    <item name="colorOnSecondary">#1C3531</item>
+    <item name="colorSecondaryContainer">#334B47</item>
+    <item name="colorOnSecondaryContainer">#CCE8E2</item>
+    <item name="colorTertiary">#ADCBE6</item>
+    <item name="colorOnTertiary">#153349</item>
+    <item name="colorTertiaryContainer">#2D4A61</item>
+    <item name="colorOnTertiaryContainer">#CAE6FF</item>
+    <item name="colorError">#FFB4AB</item>
+    <item name="colorOnError">#690005</item>
+    <item name="colorSurface">#0F1413</item>
+    <item name="colorOnSurface">#DEE4E1</item>
+    <item name="colorOnSurfaceVariant">#BEC9C5</item>
+    <item name="colorSurfaceContainerLowest">#0A0F0E</item>
+    <item name="colorSurfaceContainerLow">#171D1B</item>
+    <item name="colorSurfaceContainer">#1B2120</item>
+    <item name="colorSurfaceContainerHigh">#252B2A</item>
+    <item name="colorSurfaceContainerHighest">#303635</item>
+    <item name="colorOutline">#89938F</item>
+    <item name="colorOutlineVariant">#3F4946</item>
+    <item name="colorSurfaceInverse">#DEE4E1</item>
+    <item name="colorOnSurfaceInverse">#2B3230</item>
+</style>
+</resources>

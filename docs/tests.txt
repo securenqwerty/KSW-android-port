@@ -1,0 +1,6 @@
+llvmpipe (LLVM 23.1.7, 256 bits) OpenGL ES 3.2 Mesa 26.3.2-arch3.2
+0 failed / 316
+Feedback A-D, scaling, mobile uniforms and substeps OK
+Android Emulator OpenGL ES Translator (Google SwiftShader) OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+0 failed / 316
+Feedback A-D, scaling, mobile uniforms and substeps OK

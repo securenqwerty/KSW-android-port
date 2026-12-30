@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.22)
+project(ksw)
+add_library(ksw SHARED android.cpp)
+target_compile_features(ksw PRIVATE cxx_std_17)
+# Keep the preview and wallpaper render loops optimized in installed debug APKs.
+target_compile_options(ksw PRIVATE $<$<CONFIG:Debug>:-O2>)
+target_link_libraries(ksw GLESv3 EGL android jnigraphics)
+if(KSW_VISUAL_TEST)
+    target_compile_definitions(ksw PRIVATE KSW_VISUAL_TEST)
+endif()
