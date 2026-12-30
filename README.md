@@ -22,21 +22,21 @@
   <tr>
     <td align="center" width="50%">
       <img src="docs/shaders/base_warp.png" alt="Base Warp" width="100%"/>
-      <br/><b>Base Warp</b> — <sub><a href="https://www.shadertoy.com/view/tdG3Rd">trinketMage</a></sub>
+      <br/><b>Base Warp</b>
     </td>
     <td align="center" width="50%">
       <img src="docs/shaders/crumpledwave.png" alt="Crumpledwave" width="100%"/>
-      <br/><b>Crumpledwave</b> — <sub><a href="https://www.shadertoy.com/view/3ttSzr">nasana</a></sub>
+      <br/><b>Crumpledwave</b>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <img src="docs/shaders/net_2d.png" alt="Net 2D" width="100%"/>
-      <br/><b>Net 2D</b> — <sub>по мотивам <a href="https://www.youtube.com/watch?v=3CycKKJiwis&list=PLGmrMu-IwbguU_nY2egTFmlg691DN7uE5&index=19">The Art of Code</a></sub>
+      <br/><b>Net 2D</b>
     </td>
     <td align="center" width="50%">
       <img src="docs/shaders/paint_archipelago.png" alt="Paint Archipelago" width="100%"/>
-      <br/><b>Paint Archipelago</b> — <sub><a href="https://www.shadertoy.com/view/3lf3z2">samlo</a></sub>
+      <br/><b>Paint Archipelago</b>
     </td>
   </tr>
 </table>
@@ -123,20 +123,13 @@ KSW_KEY_PASSWORD=*** \
 
 ---
 
-## 🙏 Авторы и благодарности
+## 🙏 Авторы
 
-- **Оригинальный проект:** [**KDE Shader Wallpaper**](https://github.com/y4my4my4m/kde-shader-wallpaper/tree/77802cd6848d94ca3466a1416a0c151dfe40fac7) — **[@y4my4my4m](https://github.com/y4my4my4m)** и все соавторы проекта.
-- **Авторы показанных шейдеров:**
-  - `Base Warp` — **trinketMage** ([Shadertoy `tdG3Rd`](https://www.shadertoy.com/view/tdG3Rd))
-  - `Crumpledwave` — **nasana** ([Shadertoy `3ttSzr`](https://www.shadertoy.com/view/3ttSzr))
-  - `Net 2D` — по уроку **The Art of Code** ([YouTube](https://www.youtube.com/watch?v=3CycKKJiwis&list=PLGmrMu-IwbguU_nY2egTFmlg691DN7uE5&index=19))
-  - `Paint Archipelago` — **samlo** ([Shadertoy `3lf3z2`](https://www.shadertoy.com/view/3lf3z2))
-- **Дополнительные материалы и лицензии:** имена авторов, ссылки и индивидуальные условия каждого из 280+ шейдеров сохранены в исходниках `app/src/main/assets/Shaders/` и `shader_index.json`. В истории проекта также использовались идеи [MaterialGlass](https://github.com/rahkeen/materialglass) (Rikin Marfatia, MIT — лицензия сохранена в `app/src/main/res/raw/materialglass_license.txt`).
-- **Примечание:** сторонние игровые 3D-модели и их текстуры **не включены** в репозиторий и APK; права на них принадлежат их правообладателям.
+- **Оригинальный проект:** [KDE Shader Wallpaper](https://github.com/y4my4my4m/kde-shader-wallpaper/tree/77802cd6848d94ca3466a1416a0c151dfe40fac7) — **[@y4my4my4m](https://github.com/y4my4my4m)** и соавторы.
+- Условия использования встроенных шейдеров сохранены в исходниках `app/src/main/assets/Shaders/` и `shader_index.json`.
 
 ---
 
 ## 📄 Лицензия
 
-Проект распространяется под лицензией **GNU GPL v3.0** — подробности в файле [LICENSE](LICENSE).
-Учитывайте индивидуальные лицензии отдельных шейдеров перед их публикацией или коммерческим использованием.
+**GNU GPL v3.0** — подробности в файле [LICENSE](LICENSE).
