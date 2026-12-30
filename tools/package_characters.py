@@ -7,7 +7,7 @@ out = root / 'dist/KSW-Characters-Sequences.zip'
 out.parent.mkdir(exist_ok=True)
 with ZipFile(out, 'w', ZIP_DEFLATED) as z:
     z.mkdir('Characters/')
-    for name in ['Создать шейдер.sh', 'LICENSE', 'tools/characters.py', 'tools/glb_scene.py',
+    for name in ['LICENSE', 'tools/characters.py', 'tools/glb_scene.py',
                  'tools/export_pheony.py', 'tools/animation_tracks.py', 'tools/thumbnail.cpp',
                  'tools/character.frag', 'docs/ShaderKit.md', 'examples/PolarSilk.frag', 'examples/Pheony.frag', 'examples/sequence.json', 'tools/sequence_pack.py']:
         z.write(root / name, name)

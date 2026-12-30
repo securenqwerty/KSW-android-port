@@ -116,7 +116,6 @@ KSW_KEY_PASSWORD=*** \
 - `app/src/main/java/dev/ksw/` — Kotlin UI (Material 3), `WallpaperService`, `Player`, `Tweaks`, `SceneSettings`, `ClipPicker`, `Import`, `Library`, `Options`.
 - `app/src/main/cpp/` — нативный C++17 движок (OpenGL ES 3.0, EGL, `renderer.h`, `source.h`, 3D-рендерер).
 - `app/src/main/assets/` — встроенные шейдеры, текстуры, миниатюры и `shader_index.json`.
-- `packs/Xiaomi12S/` — [системные данные и шейдер Thermal X-Ray для Xiaomi 12S](packs/Xiaomi12S/README.md).
 - `examples/` и `docs/ShaderKit.md` — примеры переносимых шейдеров и руководство для авторов.
 - `tools/` — утилиты для сборки сцен, цепочек анимаций и экспорта.
 - `tests/` — нативные тесты компиляции/рендера и визуальные проверки.
