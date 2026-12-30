@@ -276,28 +276,41 @@ private fun MainActivity.editGraph(spec: GraphSpec, commit: () -> Unit) {
     } else preset("По центру", .5f, .5f)
     if (spec.curve) {
         val playback = row()
-        repeat(2) { direction ->
+        val items =
+            if (spec.times.isEmpty()) listOf(null) else spec.times
+        items.forEachIndexed { idx, timeEntry ->
             val seconds =
-                (spec.times.getOrNull(direction)?.value as? Number)?.toFloat()?.coerceIn(.1f, 60f)
-                    ?: 1f
-            val caption = (if (direction == 0) "Туда" else "Обратно") + " · " + seconds + " с"
+                (timeEntry?.value as? Number)?.toFloat()?.coerceIn(.1f, 60f) ?: 1f
+            val baseLabel =
+                timeEntry?.label?.substringBefore('·')?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: "Просмотр"
+            val secText =
+                seconds.toString().let { if ('.' in it) it.trimEnd('0').trimEnd('.') else it }
+            val caption = "$baseLabel\n$secText с"
             playback.add(
                 textButton(caption) {
-                    animator?.cancel()
-                    animator =
-                        ValueAnimator.ofFloat(direction.toFloat(), 1f - direction).apply {
-                            duration = (seconds * 1000).toLong()
-                            interpolator = LinearInterpolator()
-                            addUpdateListener {
-                                plot.phase = it.animatedValue as Float
-                                plot.invalidate()
+                        animator?.cancel()
+                        animator =
+                            ValueAnimator.ofFloat(0f, 1f).apply {
+                                duration = (seconds * 1000).toLong()
+                                interpolator = LinearInterpolator()
+                                addUpdateListener {
+                                    plot.phase = it.animatedValue as Float
+                                    plot.invalidate()
+                                }
+                                start()
                             }
-                            start()
-                        }
-                },
+                    }
+                    .apply {
+                        textSize = 12.5f
+                        pad(8, 6)
+                        maxLines = 2
+                        gravity = android.view.Gravity.CENTER
+                    },
                 0,
                 WRAP_CONTENT,
                 1f,
+                gap = if (idx == 0) 0 else 6,
             )
         }
         box.add(playback, gap = 6)
