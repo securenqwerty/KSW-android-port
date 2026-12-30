@@ -28,23 +28,208 @@ private fun MainActivity.runIo(task: () -> Unit) {
     }
 }
 
+private fun presetTextures(preset: JSONObject?): Set<String> =
+    if (preset == null) emptySet()
+    else
+        buildSet {
+            preset.keys().forEach { k ->
+                val v = preset.optString(k)
+                if (k.startsWith(":t") && v.startsWith("local-") && '/' !in v) add(v)
+            }
+        }
+
+private fun MainActivity.deleteUnusedTextures(candidates: Set<String>) {
+    if (candidates.isEmpty()) return
+    val referenced = buildSet {
+        cfg.keys().forEach { k ->
+            val v = cfg.optString(k)
+            if (v.startsWith("local-") && '/' !in v) add(v)
+        }
+    }
+    candidates.forEach { name ->
+        if (name.startsWith("local-") && '/' !in name && name !in referenced) {
+            File(filesDir, name).delete()
+        }
+    }
+}
+
+private fun MainActivity.findUserShaders(name: String): List<Entry> {
+    val target = name.trim()
+    return prefs
+        .getStringSet("custom", emptySet())!!
+        .map { Entry(it, prefs.getString("name:$it", it)!!, "", "Мои") }
+        .filter { it.name.trim().equals(target, ignoreCase = true) }
+}
+
+private fun MainActivity.commitShader(
+    path: String,
+    name: String,
+    code: Array<String>,
+    preset: JSONObject? = null,
+    linked: Uri? = null,
+    overwriteExisting: Boolean = false,
+) {
+    val oldTextures =
+        if (overwriteExisting)
+            buildSet {
+                cfg.keys().forEach { k ->
+                    if (k.startsWith("$path:t")) {
+                        val v = cfg.optString(k)
+                        if (v.startsWith("local-") && '/' !in v) add(v)
+                    }
+                }
+            }
+        else emptySet()
+    val editor = prefs.edit()
+    if (linked != null) editor.putString("watch:$path", linked.toString())
+    else if (overwriteExisting) unlink(path)
+    if (overwriteExisting) {
+        code.forEachIndexed { i, v ->
+            val passPath = path.removeSuffix(".frag") + suffix[i] + ".frag"
+            editor.putString("base:$passPath", v)
+        }
+        cfg.keys().asSequence().toList().filter { it.startsWith("$path:v") }.forEach {
+            cfg.remove(it)
+        }
+    }
+    editor.apply()
+    saveSource(path, name, code)
+    preset?.let { p -> p.keys().forEach { k -> cfg.put(if (k.startsWith(":")) path + k else k, p.get(k)) } }
+    if (preset != null || overwriteExisting) saveOptions()
+    if (overwriteExisting) deleteUnusedTextures(oldTextures)
+    items = library()
+    if (overwriteExisting) toast("Шейдер «$name» обновлён")
+    preview(items.first { it.path == path })
+}
+
+private fun MainActivity.promptNewShaderName(
+    initialName: String,
+    code: Array<String>,
+    preset: JSONObject?,
+    linked: Uri?,
+) {
+    val nameInput =
+        field("Название").apply {
+            setText(initialName)
+            setSelection(text.length)
+        }
+    val box = col()
+    box.add(label("Придумайте другое название для отдельной копии.", 14, muted))
+    box.add(nameInput, gap = 10)
+    var consumed = false
+    val d =
+        dialog("Новое название", box, confirm = "Создать") {
+            val next = nameInput.text.toString().trim()
+            require(next.isNotEmpty()) { "Введите название" }
+            require(findUserShaders(next).isEmpty()) { "Шейдер с таким названием уже есть" }
+            consumed = true
+            commitShader(
+                "Shaders/user-" + UUID.randomUUID() + ".frag",
+                next,
+                code,
+                preset,
+                linked,
+                overwriteExisting = false,
+            )
+        }
+    d.setOnDismissListener { if (!consumed) deleteUnusedTextures(presetTextures(preset)) }
+}
+
 private fun MainActivity.addShader(
     name: String,
     code: Array<String>,
     preset: JSONObject? = null,
     linked: Uri? = null,
 ) {
-    val path = "Shaders/user-" + UUID.randomUUID() + ".frag"
+    val cleanName = name.trim().ifBlank { "Мой шейдер" }
     require("mainImage" in code[4]) { "Нет функции mainImage в Image" }
     runOnUiThread {
-        if (linked != null) prefs.edit().putString("watch:$path", linked.toString()).apply()
-        saveSource(path, name, code)
-        preset?.let { p ->
-            p.keys().forEach { k -> cfg.put(if (k.startsWith(":")) path + k else k, p.get(k)) }
-            saveOptions()
+        val matches = findUserShaders(cleanName)
+        if (matches.isEmpty()) {
+            commitShader(
+                "Shaders/user-" + UUID.randomUUID() + ".frag",
+                cleanName,
+                code,
+                preset,
+                linked,
+                overwriteExisting = false,
+            )
+            return@runOnUiThread
         }
-        items = library()
-        preview(items.first { it.path == path })
+        val existing = matches.firstOrNull { it.path == current?.path } ?: matches.first()
+        var consumed = false
+        val body = col()
+        lateinit var sheet: android.app.Dialog
+        body.add(
+            label(
+                "Шейдер «${existing.name}» уже есть в «Мои». Обновить существующий или создать отдельный?",
+                14,
+                muted,
+            )
+        )
+        listOf("Обновить существующий", "Создать отдельный").forEachIndexed { idx, caption ->
+            val line =
+                row().apply {
+                    pad(16, 12)
+                    minimumHeight = 56.dp
+                    background =
+                        android.graphics.drawable.RippleDrawable(
+                            android.content.res.ColorStateList.valueOf(rippleColor),
+                            bg(
+                                if (idx == 0) secondaryContainer else surfaceContainer,
+                                16,
+                                if (idx == 0) android.graphics.Color.TRANSPARENT
+                                else outlineVariant,
+                                if (idx == 0) 0 else 1,
+                            ),
+                            bg(0xffffffff.toInt(), 16),
+                        )
+                    elastic()
+                    openOnClick {
+                        consumed = true
+                        sheet.dismiss()
+                        if (idx == 0) {
+                            commitShader(
+                                existing.path,
+                                existing.name,
+                                code,
+                                preset,
+                                linked,
+                                overwriteExisting = true,
+                            )
+                        } else {
+                            promptNewShaderName(cleanName, code, preset, linked)
+                        }
+                    }
+                }
+            line.add(
+                label(
+                    caption,
+                    16,
+                    if (idx == 0) onSecondaryContainer else onSurface,
+                    idx == 0,
+                ),
+                0,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f,
+            )
+            line.add(
+                android.widget.ImageView(this).apply {
+                    setImageDrawable(
+                        Glyph(
+                            Symbol.NEXT,
+                            if (idx == 0) onSecondaryContainer else onSurfaceVariant,
+                        )
+                    )
+                },
+                20.dp,
+                20.dp,
+                gap = 6,
+            )
+            body.add(line, gap = if (idx == 0) 12 else 8)
+        }
+        sheet = dialog("Шейдер уже есть", body)
+        sheet.setOnDismissListener { if (!consumed) deleteUnusedTextures(presetTextures(preset)) }
     }
 }
 
